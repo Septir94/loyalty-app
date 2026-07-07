@@ -1,0 +1,74 @@
+services:
+  auth-db:
+    image: postgres:16
+    container_name: authdb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    networks:
+      - loyalty-network
+
+  loyalty-db:
+    image: postgres:16
+    container_name: loyaltydb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: loyaltydb
+    ports:
+      - "5433:5432"
+    volumes:
+      - loyalty-db-data:/var/lib/postgresql/data
+    networks:
+      - loyalty-network
+  auth-service:
+    build:
+      context: ./auth-service
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/authdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    networks:
+      - loyalty-network
+  loyalty-service:
+    build:
+      context: ./loyalty-service
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://loyalty-db:5432/loyaltydb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      loyalty-db:
+        condition: service_healthy
+    networks:
+      - loyalty-network
+    deploy:
+      replicas: 1
+networks:
+  loyalty-network:
+    driver: bridge
+volumes:
+  auth-db-data:
+  loyalty-db-data:
