@@ -8,9 +8,9 @@ services:
       timeout: 5s
       retries: 5
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: authdb
+      POSTGRES_USER: ${AUTH_DB_USER}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+      POSTGRES_DB: ${AUTH_DB_NAME}
     ports:
       - "5432:5432"
     volumes:
@@ -27,9 +27,9 @@ services:
       timeout: 5s
       retries: 5
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: loyaltydb
+      POSTGRES_USER: ${LOYALTY_DB_USER}
+      POSTGRES_PASSWORD: ${LOYALTY_DB_PASSWORD}
+      POSTGRES_DB: ${LOYALTY_DB_NAME}
     ports:
       - "5433:5432"
     volumes:
@@ -42,9 +42,10 @@ services:
     ports:
       - "8081:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/authdb
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/${AUTH_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       auth-db:
         condition: service_healthy
@@ -56,9 +57,10 @@ services:
     ports:
       - "8082:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://loyalty-db:5432/loyaltydb
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://loyalty-db:5432/${LOYALTY_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${LOYALTY_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${LOYALTY_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       loyalty-db:
         condition: service_healthy
