@@ -1,6 +1,7 @@
 package com.loyaltyapp.authservice.util;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
@@ -25,7 +26,7 @@ public class JwtUtil {
     public String generateToken(String email, String role) {
         return Jwts.builder()
                 .subject(email)
-                .claim("role", role)
+                .claim("roles", Arrays.asList(role))
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(getSecretKey())
