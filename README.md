@@ -68,7 +68,7 @@ This project is also built as a technical portfolio to show understanding of mic
 
 ```bash
 git clone git@github.com:Septir94/loyalty-saas-microservices.git
-cd loyalty-saas-microservices
+cd loyalty-app
 
 cp .env.example .env
 # edit .env if needed, or keep the defaults for local development
