@@ -1,0 +1,69 @@
+package com.loyaltyapp.loyaltyservice.entity;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "stores")
+public class Store {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(unique = true, nullable = false)
+    private String ownerEmail;
+
+    @OneToOne(mappedBy = "store", cascade = CascadeType.ALL)
+    private LoyaltyConfig loyaltyConfig;
+
+    // Constructors
+    public Store() {
+    }
+
+    public Store(String name, String ownerEmail) {
+        this.name = name;
+        this.ownerEmail = ownerEmail;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getOwnerEmail() {
+        return ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
+    }
+
+    public LoyaltyConfig getLoyaltyConfig() {
+        return loyaltyConfig;
+    }
+
+    public void setLoyaltyConfig(LoyaltyConfig loyaltyConfig) {
+        this.loyaltyConfig = loyaltyConfig;
+    }
+
+}
