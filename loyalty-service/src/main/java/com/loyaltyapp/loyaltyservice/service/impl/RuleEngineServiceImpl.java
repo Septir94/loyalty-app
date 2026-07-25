@@ -11,11 +11,12 @@ import com.loyaltyapp.loyaltyservice.constants.RuleTypeEnum;
 import com.loyaltyapp.loyaltyservice.entity.Customer;
 import com.loyaltyapp.loyaltyservice.entity.LoyaltyConfig;
 import com.loyaltyapp.loyaltyservice.entity.LoyaltyRules;
+import com.loyaltyapp.loyaltyservice.service.RuleEngineService;
 import com.loyaltyapp.loyaltyservice.service.rule.LoyaltyPointsAdjustmentRule;
 import com.loyaltyapp.loyaltyservice.service.rule.LoyaltyValidationRule;
 
 @Service
-public class RuleEngineServiceImpl implements com.loyaltyapp.loyaltyservice.service.RuleEngineService {
+public class RuleEngineServiceImpl implements RuleEngineService {
     private final Map<RuleTypeEnum, LoyaltyValidationRule> validationHandlers;
     private final Map<RuleTypeEnum, LoyaltyPointsAdjustmentRule> adjustmentHandlers;
 
