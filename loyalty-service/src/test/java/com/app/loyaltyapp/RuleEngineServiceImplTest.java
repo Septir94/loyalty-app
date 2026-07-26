@@ -48,15 +48,15 @@ private RuleEngineServiceImpl ruleEngineService;
     @Test
     void shouldSkipRule_whenRuleIsInactive() {
         LoyaltyRules rule = new LoyaltyRules(RuleTypeEnum.MIN_TRANSACTION_AMOUNT, "10000");
-        rule.setActive(false); // rule nonaktif
+        rule.setActive(false); // inactive rule
 
         LoyaltyConfig config = new LoyaltyConfig();
         config.setRules(List.of(rule));
 
         Customer customer = new Customer();
 
-        // Tidak boleh throw exception meski amount di bawah minimum,
-        // karena rule-nya nonaktif
+        // This should not throw an exception even if the amount is below the minimum,
+        // because the rule is inactive
         ruleEngineService.validateTransaction(config, 5000L, customer);
     }
 }
