@@ -30,7 +30,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new DuplicateEmailException("Email sudah terdaftar");
+            throw new DuplicateEmailException("Email is already registered");
         }
 
         User user = new User();
@@ -47,10 +47,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("Email atau password salah"));
+                .orElseThrow(() -> new IllegalArgumentException("Email or password is incorrect"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Email atau password salah");
+            throw new IllegalArgumentException("Email or password is incorrect");
         }
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole());

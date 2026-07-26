@@ -23,6 +23,7 @@ public class User {
     private boolean isActive;
 
     public User() {
+      // TODO document why this constructor is empty
     }
 
     public Long getId() {

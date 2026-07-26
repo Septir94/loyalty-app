@@ -35,13 +35,13 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public TransactionResponseDto processTransaction(String ownerEmail, TransactionRequestDto transactionRequestDto) {
-         // 1. Cari toko berdasarkan pemilik (dari JWT)
+         // 1. Find the store based on the owner (from JWT)
         Store store = storeRepository.findByOwnerEmail(ownerEmail)
-                .orElseThrow(() -> new StoreNotFoundException("Toko tidak ditemukan untuk akun ini"));
+                .orElseThrow(() -> new StoreNotFoundException("Store not found for this account"));
 
         LoyaltyConfig config = store.getLoyaltyConfig();
 
-        // 2. Implicit registration: cari atau bikin customer baru
+        // 2. Implicit registration: find or create a new customer
         Customer customer = customerRepository
                 .findByPhoneNumberAndStoreId(transactionRequestDto.getPhoneNumber(), store.getId())
                 .orElseGet(() -> {

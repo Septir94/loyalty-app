@@ -35,7 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader(HEADER_NAME);
 
         if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
-            filterChain.doFilter(request, response); // biarkan lewat, nanti ke-block di authorizeHttpRequests
+            filterChain.doFilter(request, response); // allow it through; it will be blocked later by authorizeHttpRequests
             return;
         }
 
@@ -49,12 +49,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (ExpiredJwtException e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Token sudah expired, silakan login ulang\"}");
-            return; // stop filter chain di sini
+            response.getWriter().write("{\"error\": \"Token has expired, please log in again\"}");
+            return; // stop the filter chain here
         } catch (JwtException | IllegalArgumentException e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Token tidak valid\"}");
+            response.getWriter().write("{\"error\": \"Token is invalid\"}");
             return;
         }
 

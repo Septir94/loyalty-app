@@ -21,14 +21,14 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(jwtSecretString.getBytes(StandardCharsets.UTF_8));
     }
 
-    private final long expirationMs = 86400000; // 24 jam
+    private static final long EXPIRATION_MS = 86400000; // 24 jam
 
     public String generateToken(String email, String role) {
         return Jwts.builder()
                 .subject(email)
                 .claim("roles", Arrays.asList(role))
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationMs))
+                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_MS))
                 .signWith(getSecretKey())
                 .compact();
     }

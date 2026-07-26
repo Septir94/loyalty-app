@@ -24,21 +24,21 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleGeneric(Exception ex) {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Terjadi kesalahan internal- " + ex.getMessage()));
+                .body(Map.of("error", "An internal server error occurred - " + ex.getMessage()));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(NoResourceFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", "Endpoint tidak ditemukan"));
+                .body(Map.of("error", "Endpoint not found"));
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Map<String, String>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
         return ResponseEntity
                 .status(HttpStatus.METHOD_NOT_ALLOWED)
-                .body(Map.of("error", "Metode HTTP tidak diizinkan"));
+                .body(Map.of("error", "HTTP method is not allowed"));
     }
 
     @ExceptionHandler(TransactionNotEligibleException.class)
@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodNotAllowedException.class)
     public ResponseEntity<Map<String, String>> handleMethodNotAllowed(MethodNotAllowedException ex) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
-                .body(Map.of("error", "Metode tidak diizinkan"));
+                .body(Map.of("error", "Method not allowed"));
     }
 
     @ExceptionHandler(StoreNotFoundException.class)
@@ -62,6 +62,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", "Format permintaan tidak valid"));
+                .body(Map.of("error", "Request format is invalid"));
     }
 }
