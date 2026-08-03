@@ -2,6 +2,7 @@ package com.loyaltyapp.apigateway.filter;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 import javax.crypto.SecretKey;
 
@@ -10,6 +11,9 @@ import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatus;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
@@ -28,6 +32,15 @@ public class GatewayJwtFilter implements GlobalFilter, Ordered {
 
     @Value("${gateway.public-paths}")
     private List<String> publicPaths;
+
+    private final MessageSource messageSource;
+
+    public GatewayJwtFilter() {
+        ResourceBundleMessageSource source = new ResourceBundleMessageSource();
+        source.setBasenames("messages");
+        source.setDefaultEncoding("UTF-8");
+        this.messageSource = source;
+    }
 
     @Override
     public int getOrder() {
@@ -50,7 +63,7 @@ public class GatewayJwtFilter implements GlobalFilter, Ordered {
         String authHeader = request.getHeaders().getFirst("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return rejectRequest(exchange, "Token not found");
+            return rejectRequest(exchange, getMessage("errors.token.missing"));
         }
 
         String token = authHeader.substring(7);
@@ -66,8 +79,13 @@ public class GatewayJwtFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange);
 
         } catch (JwtException | IllegalArgumentException e) {
-            return rejectRequest(exchange, "Token is invalid or has expired");
+            return rejectRequest(exchange, getMessage("errors.token.invalid"));
         }
+    }
+
+    private String getMessage(String code) {
+        Locale locale = LocaleContextHolder.getLocale();
+        return messageSource.getMessage(code, null, locale);
     }
 
     private Mono<Void> rejectRequest(ServerWebExchange exchange, String message) {

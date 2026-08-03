@@ -13,7 +13,7 @@ import com.loyaltyapp.loyaltyservice.service.TransactionService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/loyalty")
+@RequestMapping("/api/loyalty/v1")
 public class TransactionController {
 private final TransactionService transactionService;
 

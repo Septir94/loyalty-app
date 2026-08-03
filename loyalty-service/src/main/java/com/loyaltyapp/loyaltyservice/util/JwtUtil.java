@@ -30,6 +30,15 @@ public class JwtUtil {
         return claims.getSubject();
     }
 
+      public String extractRole(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSecretKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("role", String.class);
+    }
+
     public boolean isTokenValid(String token) {
         try {
             Jwts.parser()

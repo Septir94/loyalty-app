@@ -9,6 +9,8 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.loyaltyapp.authservice.constans.RoleEnum;
+
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
@@ -16,19 +18,19 @@ import io.jsonwebtoken.security.Keys;
 public class JwtUtil {
     @Value("${jwt.secret}")
     private String jwtSecretString;
+    @Value("${jwt.expiry.ms}")
+    private long expirationms;
 
     private SecretKey getSecretKey() {
         return Keys.hmacShaKeyFor(jwtSecretString.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static final long EXPIRATION_MS = 86400000; // 24 jam
-
-    public String generateToken(String email, String role) {
+    public String generateToken(String email, RoleEnum role) {
         return Jwts.builder()
                 .subject(email)
-                .claim("roles", Arrays.asList(role))
+                .claim("role", role.name())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_MS))
+                .expiration(new Date(System.currentTimeMillis() + expirationms))
                 .signWith(getSecretKey())
                 .compact();
     }
