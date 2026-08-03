@@ -5,12 +5,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class LoginRequest {
-    @NotBlank
-    @Email
+    @NotBlank(message = "{errors.email.required}")
+    @Email(message = "{errors.email.invalid}")
     private String email;
 
-    @NotBlank
-    @Size(min = 8,max = 20, message = "Password minimal 8 - 20 Characters")
+    @NotBlank(message = "{errors.password.required}")
+    @Size(min = 8,max = 20, message = "{errors.password.size}")
     private String password;
 
     public String getEmail() {

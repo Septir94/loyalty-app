@@ -14,6 +14,7 @@ import com.loyaltyapp.loyaltyservice.repository.PointTransactionRepository;
 import com.loyaltyapp.loyaltyservice.repository.StoreRepository;
 import com.loyaltyapp.loyaltyservice.service.RuleEngineService;
 import com.loyaltyapp.loyaltyservice.service.TransactionService;
+import com.loyaltyapp.loyaltyservice.util.MessageResolver;
 
 @Service
 public class TransactionServiceImpl implements TransactionService {
@@ -21,27 +22,29 @@ public class TransactionServiceImpl implements TransactionService {
     private final CustomerRepository customerRepository;
     private final PointTransactionRepository transactionRepository;
     private final RuleEngineService ruleEngineService;
+    private final MessageResolver messageResolver;
 
     public TransactionServiceImpl(
             StoreRepository storeRepository,
             CustomerRepository customerRepository,
             PointTransactionRepository transactionRepository,
-            RuleEngineService ruleEngineService) {
+            RuleEngineService ruleEngineService, MessageResolver messageResolver) {
         this.storeRepository = storeRepository;
         this.customerRepository = customerRepository;
         this.transactionRepository = transactionRepository;
         this.ruleEngineService = ruleEngineService;
+        this.messageResolver = messageResolver;
     }
 
     @Override
     public TransactionResponseDto processTransaction(String ownerEmail, TransactionRequestDto transactionRequestDto) {
-         // 1. Cari toko berdasarkan pemilik (dari JWT)
+         // 1. Find the store based on the owner (from JWT)
         Store store = storeRepository.findByOwnerEmail(ownerEmail)
-                .orElseThrow(() -> new StoreNotFoundException("Toko tidak ditemukan untuk akun ini"));
+                .orElseThrow(() -> new StoreNotFoundException(messageResolver.get("errors.store.not.found")));
 
         LoyaltyConfig config = store.getLoyaltyConfig();
 
-        // 2. Implicit registration: cari atau bikin customer baru
+        // 2. Implicit registration: find or create a new customer
         Customer customer = customerRepository
                 .findByPhoneNumberAndStoreId(transactionRequestDto.getPhoneNumber(), store.getId())
                 .orElseGet(() -> {

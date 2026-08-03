@@ -1,8 +1,14 @@
 package com.loyaltyapp.authservice.entity;
 
+import javax.management.relation.Role;
+
+import com.loyaltyapp.authservice.constans.RoleEnum;
+
 import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -19,10 +25,13 @@ public class User {
     private String password;
     @Column(unique = true, nullable = false)
     private String email;
-    private String role;
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private RoleEnum role;
     private boolean isActive;
 
     public User() {
+      // TODO document why this constructor is empty
     }
 
     public Long getId() {
@@ -57,11 +66,11 @@ public class User {
         this.email = email;
     }
 
-    public String getRole() {
+    public  RoleEnum getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(RoleEnum role) {
         this.role = role;
     }
 

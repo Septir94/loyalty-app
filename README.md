@@ -76,9 +76,10 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Services will be available at:
-- **Auth Service**: http://localhost:8081
-- **Loyalty Service**: http://localhost:8082
+Services will be available through the gateway at:
+- **API Gateway**: http://localhost:8080
+- **Auth endpoints**: http://localhost:8080/api/auth/**
+- **Loyalty endpoints**: http://localhost:8080/api/loyalty/**
 
 ### Environment Variables
 
@@ -86,19 +87,19 @@ See `.env.example` for the full list of required variables. One important note: 
 
 ## 📡 API Documentation
 
-### Auth Service
+### Auth Service (via API Gateway)
 
 ```
-POST /register
+POST /api/auth/register
 Body: { "email": "store@example.com", "password": "min8characters", "username": "storename" }
 Response: { "id": 1, "email": "store@example.com" }
 
-POST /login
+POST /api/auth/login
 Body: { "email": "store@example.com", "password": "min8characters" }
 Response: { "token": "eyJhbGc..." }
 ```
 
-### Loyalty Service
+### Loyalty Service (via API Gateway)
 
 ```
 POST /api/loyalty/transaction
@@ -106,6 +107,8 @@ Header: Authorization: Bearer <token>
 Body: { "phoneNumber": "081234567890", "amount": 50000 }
 Response: { "pointsEarned": 5, "totalPoints": 5 }
 ```
+
+All documented endpoints should be called through the gateway on port 8080, not directly through the underlying service ports.
 
 Store and rule setup is currently done manually in the database. There's no admin endpoint yet (see Future Improvements).
 

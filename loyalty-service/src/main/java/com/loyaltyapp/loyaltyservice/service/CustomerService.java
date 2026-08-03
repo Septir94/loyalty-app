@@ -1,12 +1,16 @@
 package com.loyaltyapp.loyaltyservice.service;
 
+import java.util.List;
+
 import com.loyaltyapp.loyaltyservice.dto.CustomerRegisterRequestDto;
 import com.loyaltyapp.loyaltyservice.dto.CustomerRegisterResponseDto;
+import com.loyaltyapp.loyaltyservice.dto.CustomerResponse;
+import com.loyaltyapp.loyaltyservice.dto.CustomerStatusResponseDto;
+import com.loyaltyapp.loyaltyservice.dto.TransactionHistoryResponse;
 
 public interface CustomerService {
     public CustomerRegisterResponseDto registerCustomer(CustomerRegisterRequestDto requestDto);
-    public void addPoints(String phoneNumber, int points);
-    public void redeemPoints(String phoneNumber, int points);
-    public int getTotalPoints(String phoneNumber);
-    public void inactivateCustomer(String phoneNumber); 
+    public CustomerStatusResponseDto inactivateCustomer(String phoneNumber); 
+    public List<CustomerResponse> getAllCustomers(String ownerEmail);
+    public List<TransactionHistoryResponse> getCustomerHistory(String ownerEmail, String phoneNumber);
 }

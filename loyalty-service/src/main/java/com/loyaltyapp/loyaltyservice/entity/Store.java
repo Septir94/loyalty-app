@@ -22,7 +22,7 @@ public class Store {
     @Column(unique = true, nullable = false)
     private String ownerEmail;
 
-    @OneToOne(mappedBy = "store", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
     private LoyaltyConfig loyaltyConfig;
 
     // Constructors
@@ -64,6 +64,9 @@ public class Store {
 
     public void setLoyaltyConfig(LoyaltyConfig loyaltyConfig) {
         this.loyaltyConfig = loyaltyConfig;
+        if (loyaltyConfig != null) {
+            loyaltyConfig.setStore(this);
+        }
     }
 
 }
