@@ -2,6 +2,7 @@ package com.loyaltyapp.loyaltyservice.service.impl;
 
 import org.springframework.stereotype.Service;
 
+import com.loyaltyapp.loyaltyservice.dto.PointsAwardedEvent;
 import com.loyaltyapp.loyaltyservice.dto.TransactionRequestDto;
 import com.loyaltyapp.loyaltyservice.dto.TransactionResponseDto;
 import com.loyaltyapp.loyaltyservice.entity.Customer;
@@ -12,6 +13,7 @@ import com.loyaltyapp.loyaltyservice.exception.StoreNotFoundException;
 import com.loyaltyapp.loyaltyservice.repository.CustomerRepository;
 import com.loyaltyapp.loyaltyservice.repository.PointTransactionRepository;
 import com.loyaltyapp.loyaltyservice.repository.StoreRepository;
+import com.loyaltyapp.loyaltyservice.service.KafkaProducerService;
 import com.loyaltyapp.loyaltyservice.service.RuleEngineService;
 import com.loyaltyapp.loyaltyservice.service.TransactionService;
 import com.loyaltyapp.loyaltyservice.util.MessageResolver;
@@ -23,28 +25,29 @@ public class TransactionServiceImpl implements TransactionService {
     private final PointTransactionRepository transactionRepository;
     private final RuleEngineService ruleEngineService;
     private final MessageResolver messageResolver;
+    private final KafkaProducerService kafkaProducerService;
 
     public TransactionServiceImpl(
             StoreRepository storeRepository,
             CustomerRepository customerRepository,
             PointTransactionRepository transactionRepository,
-            RuleEngineService ruleEngineService, MessageResolver messageResolver) {
+            RuleEngineService ruleEngineService, MessageResolver messageResolver,
+            KafkaProducerService kafkaProducerService) {
         this.storeRepository = storeRepository;
         this.customerRepository = customerRepository;
         this.transactionRepository = transactionRepository;
         this.ruleEngineService = ruleEngineService;
         this.messageResolver = messageResolver;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     @Override
     public TransactionResponseDto processTransaction(String ownerEmail, TransactionRequestDto transactionRequestDto) {
-         // 1. Find the store based on the owner (from JWT)
         Store store = storeRepository.findByOwnerEmail(ownerEmail)
                 .orElseThrow(() -> new StoreNotFoundException(messageResolver.get("errors.store.not.found")));
 
         LoyaltyConfig config = store.getLoyaltyConfig();
 
-        // 2. Implicit registration: find or create a new customer
         Customer customer = customerRepository
                 .findByPhoneNumberAndStoreId(transactionRequestDto.getPhoneNumber(), store.getId())
                 .orElseGet(() -> {
@@ -69,8 +72,18 @@ public class TransactionServiceImpl implements TransactionService {
         transaction.setTransactionAmount(transactionRequestDto.getAmount());
         transaction.setPointsEarned(finalPoints);
         transactionRepository.save(transaction);
-
+        kafkaProducerService.sendEvent(createPointsAwardedEvent(customer, finalPoints));
         return new TransactionResponseDto(finalPoints, customer.getTotalPoints());
+    }
+
+    private PointsAwardedEvent createPointsAwardedEvent(Customer customer, int pointsEarned) {
+        return new PointsAwardedEvent(
+                java.util.UUID.randomUUID().toString(),
+                String.valueOf(customer.getStore().getId()),
+                customer.getId().toString(),
+                "",
+                pointsEarned,
+                java.time.Instant.now());
     }
 
 }

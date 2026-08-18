@@ -44,8 +44,7 @@ public class GatewayJwtFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return -1; // this filter will be executed before the request is routed to the downstream
-                   // service
+        return -1; 
     }
 
     @Override
